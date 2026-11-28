@@ -99,14 +99,17 @@ class AssetWebServer(private val context: Context) {
         val mime = mimeFor(path)
         val headers = mutableMapOf<String, String>()
 
-        if (mime == "text/html") {
-            // Best effort to enable cross-origin isolation (and thus
-            // multi-threaded Stockfish). The WebView may ignore these —
-            // in that case the app falls back to single-threaded engines.
-            headers["Cross-Origin-Opener-Policy"] = "same-origin"
-            headers["Cross-Origin-Embedder-Policy"] = "require-corp"
-            headers["Cache-Control"] = "no-cache"
-        }
+        // NOTE: do NOT send Cross-Origin-Opener-Policy / Embedder-Policy here.
+        // The WebView does not support cross-origin isolation anyway
+        // (crossOriginIsolated stays false, SharedArrayBuffer is undefined),
+        // but COEP require-corp does block dedicated worker scripts (the
+        // Stockfish engines) with net::ERR_BLOCKED_BY_RESPONSE, silently
+        // breaking the analyzer. The app falls back to single-threaded
+        // engines on its own.
+
+        // Declare that everything this server returns is same-origin only
+        // (safe: the server only serves the app's own assets).
+        headers["Cross-Origin-Resource-Policy"] = "same-origin"
 
         val encoding = if (mime.startsWith("text/") || mime == "application/json") {
             "utf-8"
