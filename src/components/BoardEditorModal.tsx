@@ -1,3 +1,4 @@
+import { Icon } from "@iconify/react";
 import {
   Alert,
   Box,
@@ -11,6 +12,8 @@ import {
   ToggleButton,
   ToggleButtonGroup,
   Typography,
+  useMediaQuery,
+  useTheme,
 } from "@mui/material";
 import { Chess } from "chess.js";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -36,6 +39,8 @@ export default function BoardEditorModal({
 }: BoardEditorModalProps) {
   const { t } = useTranslation("chess");
   const { t: tCommon } = useTranslation("common");
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
   const [editableGame, setEditableGame] = useState(() => new Chess(initialFen));
   const [fenInput, setFenInput] = useState(initialFen);
   const [error, setError] = useState<string | null>(null);
@@ -43,6 +48,7 @@ export default function BoardEditorModal({
   const [selectedColor, setSelectedColor] = useState<PieceColor>("w");
   const [activeColor, setActiveColor] = useState<"w" | "b">("w");
   const [castling, setCastling] = useState("KQkq");
+  const [removeMode, setRemoveMode] = useState(false);
 
   // Helper function to validate board state
   const validateBoardState = useCallback(
@@ -167,37 +173,6 @@ export default function BoardEditorModal({
     [editableGame, updateGameFromBoard, t]
   );
 
-  const handleSquareClick = useCallback(
-    (square: Square) => {
-      try {
-        const newGame = new Chess();
-        newGame.clear();
-
-        // Copy all existing pieces except the target square
-        for (let fileIndex = 0; fileIndex < 8; fileIndex++) {
-          const file = String.fromCharCode(97 + fileIndex); // 'a' + fileIndex
-          for (let rank = 1; rank <= 8; rank++) {
-            const currentSquare = `${file}${rank}` as Square;
-            if (currentSquare !== square) {
-              const piece = editableGame.get(currentSquare);
-              if (piece) {
-                newGame.put(piece, currentSquare);
-              }
-            }
-          }
-        }
-
-        // Place the selected piece on the target square
-        newGame.put({ type: selectedPiece, color: selectedColor }, square);
-        setEditableGame(newGame);
-        updateGameFromBoard(newGame);
-      } catch {
-        setError(t("error_placing_piece"));
-      }
-    },
-    [editableGame, selectedPiece, selectedColor, updateGameFromBoard, t]
-  );
-
   const handleSquareRightClick = useCallback(
     (square: Square) => {
       try {
@@ -225,6 +200,52 @@ export default function BoardEditorModal({
       }
     },
     [editableGame, updateGameFromBoard, t]
+  );
+
+  const handleSquareClick = useCallback(
+    (square: Square) => {
+      // On touch devices there is no right-click, so the eraser mode
+      // reuses the removal handler for a regular tap
+      if (removeMode) {
+        handleSquareRightClick(square);
+        return;
+      }
+
+      try {
+        const newGame = new Chess();
+        newGame.clear();
+
+        // Copy all existing pieces except the target square
+        for (let fileIndex = 0; fileIndex < 8; fileIndex++) {
+          const file = String.fromCharCode(97 + fileIndex); // 'a' + fileIndex
+          for (let rank = 1; rank <= 8; rank++) {
+            const currentSquare = `${file}${rank}` as Square;
+            if (currentSquare !== square) {
+              const piece = editableGame.get(currentSquare);
+              if (piece) {
+                newGame.put(piece, currentSquare);
+              }
+            }
+          }
+        }
+
+        // Place the selected piece on the target square
+        newGame.put({ type: selectedPiece, color: selectedColor }, square);
+        setEditableGame(newGame);
+        updateGameFromBoard(newGame);
+      } catch {
+        setError(t("error_placing_piece"));
+      }
+    },
+    [
+      editableGame,
+      selectedPiece,
+      selectedColor,
+      updateGameFromBoard,
+      t,
+      removeMode,
+      handleSquareRightClick,
+    ]
   );
 
   const handleClearBoard = useCallback(() => {
@@ -292,11 +313,12 @@ export default function BoardEditorModal({
     <Dialog
       open={open}
       onClose={onClose}
-      maxWidth="lg"
+      fullScreen={isMobile}
+      maxWidth={isMobile ? false : "lg"}
       fullWidth
       slotProps={{
         paper: {
-          sx: { minHeight: "700px" },
+          sx: isMobile ? undefined : { minHeight: "700px" },
         },
       }}
     >
@@ -311,9 +333,15 @@ export default function BoardEditorModal({
           </Grid>
 
           <Grid container size={12} spacing={2}>
-            <Grid size={8}>
+            <Grid size={{ xs: 12, md: 8 }}>
               <Box display="flex" justifyContent="center" mb={2}>
-                <Box width={400} height={400}>
+                <Box
+                  sx={{
+                    width: "100%",
+                    maxWidth: 400,
+                    mx: "auto",
+                  }}
+                >
                   <Chessboard
                     position={editableGame.fen()}
                     onPieceDrop={handlePieceDrop}
@@ -327,9 +355,28 @@ export default function BoardEditorModal({
               </Box>
             </Grid>
 
-            <Grid size={4}>
+            <Grid size={{ xs: 12, md: 4 }}>
               <Box display="flex" flexDirection="column" gap={2}>
-                <Typography variant="subtitle1">{t("select_piece")}</Typography>
+                <Box
+                  display="flex"
+                  alignItems="center"
+                  justifyContent="space-between"
+                  gap={1}
+                >
+                  <Typography variant="subtitle1">
+                    {t("select_piece")}
+                  </Typography>
+                  <ToggleButton
+                    value="remove"
+                    selected={removeMode}
+                    onChange={() => setRemoveMode((prev) => !prev)}
+                    size="small"
+                    sx={{ px: 1.5 }}
+                  >
+                    <Icon icon="mdi:eraser" width={20} height={20} />
+                    {!isMobile && t("remove_piece_mode")}
+                  </ToggleButton>
+                </Box>
 
                 {/* White pieces palette */}
                 <Box>
@@ -345,8 +392,8 @@ export default function BoardEditorModal({
                           setSelectedColor("w");
                         }}
                         sx={{
-                          width: 40,
-                          height: 40,
+                          width: { xs: 44, sm: 40 },
+                          height: { xs: 44, sm: 40 },
                           border: 2,
                           borderColor:
                             selectedPiece === piece.value &&
@@ -398,8 +445,8 @@ export default function BoardEditorModal({
                           setSelectedColor("b");
                         }}
                         sx={{
-                          width: 40,
-                          height: 40,
+                          width: { xs: 44, sm: 40 },
+                          height: { xs: 44, sm: 40 },
                           border: 2,
                           borderColor:
                             selectedPiece === piece.value &&

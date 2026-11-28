@@ -26,25 +26,40 @@ export default function GamePanel() {
   return (
     <Grid
       container
-      justifyContent="space-evenly"
+      justifyContent={{ xs: "center", sm: "space-evenly" }}
       alignItems="center"
-      rowGap={1}
+      rowGap={0.5}
       columnGap={3}
-      size={11}
+      size={{ xs: 12, sm: 11 }}
     >
-      <Grid container justifyContent="center" alignItems="center" size="grow">
+      <Grid
+        container
+        justifyContent="center"
+        alignItems="center"
+        size={{ xs: 12, sm: "grow" }}
+      >
         <Typography noWrap fontSize="0.9rem">
           {t("site")} : {gameFromUrl?.site || gameHeaders.Site || "?"}
         </Typography>
       </Grid>
 
-      <Grid container justifyContent="center" alignItems="center" size="grow">
+      <Grid
+        container
+        justifyContent="center"
+        alignItems="center"
+        size={{ xs: 12, sm: "grow" }}
+      >
         <Typography noWrap fontSize="0.9rem">
           {t("date")} : {gameFromUrl?.date || gameHeaders.Date || "?"}
         </Typography>
       </Grid>
 
-      <Grid container justifyContent="center" alignItems="center" size="grow">
+      <Grid
+        container
+        justifyContent="center"
+        alignItems="center"
+        size={{ xs: 12, sm: "grow" }}
+      >
         <Typography noWrap fontSize="0.9rem">
           {t("result")} : {result}
         </Typography>

@@ -9,7 +9,9 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
+import android.view.ViewGroup
 import android.view.WindowInsets
+import android.widget.FrameLayout
 import android.webkit.ConsoleMessage
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -41,8 +43,20 @@ class MainActivity : Activity() {
 
         webView = WebView(this)
         setupWebView()
-        setContentView(webView)
-        applyWindowInsets()
+
+        // WebView renders web content to its full view bounds and ignores
+        // View padding, so system bar insets are applied to a container
+        // view that holds the WebView instead (see applyWindowInsets).
+        val container = FrameLayout(this)
+        container.addView(
+            webView,
+            FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        )
+        setContentView(container)
+        applyWindowInsets(container)
 
         if (savedInstanceState != null && webView.restoreState(savedInstanceState) != null) {
             // Navigation history restored.
@@ -147,14 +161,19 @@ class MainActivity : Activity() {
     }
 
     /**
-     * Edge-to-edge support: pad the WebView by system bars and cutouts
+     * Edge-to-edge support: pad the container by system bars and cutouts
      * (mandatory behaviour when targeting Android 15+).
      */
-    private fun applyWindowInsets() {
-        webView.setOnApplyWindowInsetsListener { view, insets ->
+    private fun applyWindowInsets(container: ViewGroup) {
+        container.setOnApplyWindowInsetsListener { view, insets ->
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 val bars = insets.getInsets(
                     WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()
+                )
+                Log.d(
+                    TAG,
+                    "window insets: systemBars+cutout = l=${bars.left} t=${bars.top} " +
+                        "r=${bars.right} b=${bars.bottom}"
                 )
                 view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             } else {
@@ -167,6 +186,9 @@ class MainActivity : Activity() {
             }
             insets
         }
+        // Ask for a fresh insets dispatch in case insets were already
+        // delivered before the listener was registered.
+        container.requestApplyInsets()
     }
 
     private fun openExternally(url: Uri) {
