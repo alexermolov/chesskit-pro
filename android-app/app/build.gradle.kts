@@ -37,10 +37,18 @@ android {
         jvmTarget = "17"
     }
 
-    // The app bundles the whole Stockfish engine set (up to ~200MB of
-    // .nnue/.wasm files), so do not compress them again in the APK/AAB.
     androidResources {
+        // The app bundles the whole Stockfish engine set (up to ~200MB of
+        // .nnue/.wasm files), so do not compress them again in the APK/AAB.
         noCompress += listOf("wasm", "nnue", "mp3")
+
+        // AAPT2's default pattern contains `<dir>_*`, which silently drops
+        // every directory starting with an underscore from the packaged
+        // assets — including the whole Next.js `_next/` static tree, leaving
+        // the WebView with a blank screen. Keep the rest of the defaults
+        // (dot files, VCS metadata, temp files) but allow `_`-prefixed dirs.
+        ignoreAssetsPattern =
+            "!.svn:!.git:!.gitignore:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~"
     }
 }
 
