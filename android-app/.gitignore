@@ -1,0 +1,24 @@
+# Gradle
+.gradle/
+build/
+app/build/
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+captures/
+.navigation/
+
+# Local configuration (SDK path)
+local.properties
+
+# Generated web export (copied by the importWebApp Gradle task)
+app/src/main/assets/web/*
+!app/src/main/assets/web/.gitkeep
+
+# Keystores
+*.jks
+*.keystore
+
+# Logs
+*.log

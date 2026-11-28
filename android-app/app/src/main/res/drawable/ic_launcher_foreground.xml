@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Pawn: head, body, base — kept inside the adaptive icon safe zone. -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M54,30 m-8,0 a8,8 0 1,0 16,0 a8,8 0 1,0 -16,0" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M50,40 C48,48 45,56 44,64 L64,64 C63,56 60,48 58,40 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M40,64 h28 a3,3 0 0 1 3,3 v3 a3,3 0 0 1 -3,3 h-28 a3,3 0 0 1 -3,-3 v-3 a3,3 0 0 1 3,-3 Z" />
+</vector>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Matches the dark background of the web app (#121212) so the
+         window never flashes white before the WebView is painted. -->
+    <color name="app_background">#121212</color>
+    <color name="ic_launcher_background">#121212</color>
+</resources>
