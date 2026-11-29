@@ -9,6 +9,7 @@ import {
 } from "./states";
 import { useChessActions } from "@/hooks/useChessActions";
 import { useEffect, useMemo } from "react";
+import { useMediaQuery, useTheme } from "@mui/material";
 import { useScreenSize } from "@/hooks/useScreenSize";
 import { useEngine } from "@/hooks/useEngine";
 import { uciMoveParams } from "@/lib/chess";
@@ -19,6 +20,10 @@ import { sleep } from "@/lib/helpers";
 
 export default function BoardContainer() {
   const screenSize = useScreenSize();
+  const theme = useTheme();
+  // 900 (md) is the layout breakpoint where the side panel moves next to
+  // the board
+  const isMdOrGreater = useMediaQuery(theme.breakpoints.up("md"));
   const engineName = useAtomValue(enginePlayNameAtom);
   const engine = useEngine(engineName);
   const game = useAtomValue(gameAtom);
@@ -59,13 +64,12 @@ export default function BoardContainer() {
     const width = screenSize.width;
     const height = screenSize.height;
 
-    // 900 is the md layout breakpoint
-    if (window?.innerWidth < 900) {
+    if (!isMdOrGreater) {
       return Math.min(width, height - 150);
     }
 
     return Math.min(width - 300, height * 0.83);
-  }, [screenSize]);
+  }, [screenSize, isMdOrGreater]);
 
   useGameData(gameAtom, gameDataAtom);
 

@@ -56,11 +56,15 @@ export default function GameDatabase() {
         field: "event",
         headerName: t("event"),
         width: 150,
+        minWidth: 150,
+        flex: 1,
       },
       {
         field: "site",
         headerName: t("site"),
         width: 150,
+        minWidth: 150,
+        flex: 1,
       },
       {
         field: "date",
@@ -195,7 +199,15 @@ export default function GameDatabase() {
         </Typography>
       </Grid>
 
-      <Grid maxWidth="100%" minWidth="50px">
+      <Grid
+        maxWidth="100%"
+        minWidth="50px"
+        sx={{
+          width: "95%",
+          height: "calc(100vh - 280px)",
+          minHeight: { xs: "50vh", sm: "calc(100vh - 280px)" },
+        }}
+      >
         <DataGrid
           aria-label={tCommon("games_list")}
           rows={games}

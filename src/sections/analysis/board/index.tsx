@@ -4,7 +4,7 @@ import { usePlayersData } from "@/hooks/usePlayersData";
 import { useScreenSize } from "@/hooks/useScreenSize";
 import { hasRealComment } from "@/lib/helpers";
 import { Color } from "@/types/enums";
-import { Box } from "@mui/material";
+import { Box, useMediaQuery, useTheme } from "@mui/material";
 import { useAtomValue } from "jotai";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -19,6 +19,9 @@ import {
 
 export default function BoardContainer() {
   const screenSize = useScreenSize();
+  const theme = useTheme();
+  // Matches the lg layout breakpoint used by the analysis page
+  const isLgOrGreater = useMediaQuery(theme.breakpoints.up("lg"));
   const boardOrientation = useAtomValue(boardOrientationAtom);
   const showBestMoveArrow = useAtomValue(showBestMoveArrowAtom);
   const { white, black } = usePlayersData(gameAtom);
@@ -58,13 +61,14 @@ export default function BoardContainer() {
     const width = screenSize.width;
     const height = screenSize.height;
 
-    // 1200 is the lg layout breakpoint
-    if (window?.innerWidth < 1200) {
+    // 1200 (lg) is the layout breakpoint where the analysis panel
+    // is displayed next to the board
+    if (!isLgOrGreater) {
       return Math.min(width - 15, height - 150);
     }
 
     return Math.min(width - 700, height * 0.92);
-  }, [screenSize]);
+  }, [screenSize, isLgOrGreater]);
 
   return (
     <Box sx={{ position: "relative" }}>
@@ -76,7 +80,7 @@ export default function BoardContainer() {
             top: 80,
             right: 20,
             zIndex: 9999,
-            maxWidth: "350px",
+            maxWidth: "min(350px, 85vw)",
             minWidth: "200px",
             backgroundColor: (theme) =>
               theme.palette.mode === "dark"

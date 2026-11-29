@@ -7,7 +7,7 @@ import { Player } from "@/types/game";
 import { Box, Grid2 as Grid } from "@mui/material";
 import { Chess } from "chess.js";
 import { PrimitiveAtom, atom, useAtomValue, useSetAtom } from "jotai";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Chessboard } from "react-chessboard";
 import {
   Arrow,
@@ -37,6 +37,13 @@ export interface Props {
   showEvaluationBar?: boolean;
 }
 
+// Total horizontal space reserved for the evaluation bar:
+// 2rem bar width + 2 (16px) gap + borders
+const EVAL_BAR_RESERVED_WIDTH = 52;
+
+// Keep the board usable on very small viewports
+const MIN_BOARD_SIZE = 200;
+
 export default function Board({
   id: boardId,
   canPlay,
@@ -50,7 +57,12 @@ export default function Board({
   showPlayerMoveIconAtom,
   showEvaluationBar = false,
 }: Props) {
-  const boardRef = useRef<HTMLDivElement>(null);
+  const [showPromotionDialog, setShowPromotionDialog] = useState(false);
+  const [moveClickFrom, setMoveClickFrom] = useState<Square | null>(null);
+  const [moveClickTo, setMoveClickTo] = useState<Square | null>(null);
+  const pieceSet = useAtomValue(pieceSetAtom);
+  const boardHue = useAtomValue(boardHueAtom);
+
   const game = useAtomValue(gameAtom);
   const { playMove, moveTree } = useChessActionsWithBranches(gameAtom);
   const clickedSquaresAtom = useMemo(() => atom<Square[]>([]), []);
@@ -58,11 +70,17 @@ export default function Board({
   const playableSquaresAtom = useMemo(() => atom<Square[]>([]), []);
   const setPlayableSquares = useSetAtom(playableSquaresAtom);
   const position = useAtomValue(currentPositionAtom);
-  const [showPromotionDialog, setShowPromotionDialog] = useState(false);
-  const [moveClickFrom, setMoveClickFrom] = useState<Square | null>(null);
-  const [moveClickTo, setMoveClickTo] = useState<Square | null>(null);
-  const pieceSet = useAtomValue(pieceSetAtom);
-  const boardHue = useAtomValue(boardHueAtom);
+
+  // boardSize is the total width available for the board assembly
+  // (chessboard + evaluation bar). Derive the exact square chessboard size
+  // so the chessboard and the evaluation bar always have the same height.
+  const chessboardSize =
+    boardSize != null
+      ? Math.max(
+          boardSize - (showEvaluationBar ? EVAL_BAR_RESERVED_WIDTH : 0),
+          MIN_BOARD_SIZE
+        )
+      : undefined;
 
   const gameFen = game.fen();
 
@@ -393,7 +411,7 @@ export default function Board({
     >
       {showEvaluationBar && (
         <EvaluationBar
-          height={boardRef?.current?.offsetHeight || boardSize || 400}
+          height={chessboardSize || 400}
           boardOrientation={boardOrientation}
           currentPositionAtom={currentPositionAtom}
         />
@@ -413,16 +431,11 @@ export default function Board({
           player={boardOrientation === Color.White ? blackPlayer : whitePlayer}
         />
 
-        <Grid
-          container
-          justifyContent="center"
-          alignItems="center"
-          ref={boardRef}
-          size={12}
-        >
+        <Grid container justifyContent="center" alignItems="center" size={12}>
           <Chessboard
             id={`${boardId}-${canPlay}`}
             position={gameFen}
+            boardWidth={chessboardSize}
             onPieceDrop={onPieceDrop}
             boardOrientation={
               boardOrientation === Color.White ? "white" : "black"

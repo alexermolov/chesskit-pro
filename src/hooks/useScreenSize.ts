@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 export const useScreenSize = () => {
   const [screenSize, setScreenSize] = useState({
     width: document?.querySelector(".MuiGrid2-root")?.clientWidth ?? 500,
-    height: window ? window.innerHeight - 120 : 500,
+    height: window ? window.innerHeight - 100 : 500,
   });
 
   useEffect(() => {

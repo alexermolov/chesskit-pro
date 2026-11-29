@@ -259,12 +259,16 @@ export default function TempGamesList() {
         field: "event",
         headerName: t("chess:event"),
         width: 150,
+        minWidth: 150,
+        flex: 1,
         editable: true,
       },
       {
         field: "site",
         headerName: t("chess:site"),
         width: 150,
+        minWidth: 150,
+        flex: 1,
         editable: true,
       },
       {
@@ -489,7 +493,11 @@ export default function TempGamesList() {
       <Grid
         maxWidth="100%"
         minWidth="50px"
-        sx={{ height: "calc(100vh - 280px)", width: "90%" }}
+        sx={{
+          height: "calc(100vh - 280px)",
+          minHeight: { xs: "50vh", sm: "calc(100vh - 280px)" },
+          width: "90%",
+        }}
       >
         <DataGrid
           aria-label="Temporary games list"
